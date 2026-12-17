@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Monev UMKM Naik Kelas 2026</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js & DataLabels Plugin -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+
+  <script>
+    // Konfigurasi palet warna light-warm dan tipografi Plus Jakarta Sans
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            warm: {
+              outer: '#FDF4F8',
+              bg: '#FFF9FB',
+              card: '#FFFFFF',
+              border: '#F2DCE8',
+              muted: '#8C768F',
+              text: '#4A3B4C',
+              primary: '#E89AB4',
+              pink: '#F4A6C1',
+              secondary: '#4A3B4C',
+              sage: '#9FDAC4',
+              lavender: '#BAA4EC',
+              cream: '#FFF5FA',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #FDF4F8;
+      color: #4A3B4C;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Kanvas utama terkunci pada rasio landscape 16:9 presisi */
+    .canvas-16-9 {
+      width: 100%;
+      max-width: 1440px;
+      aspect-ratio: 16 / 9;
+      margin: auto;
+      overflow: hidden;
+      background: linear-gradient(135deg, #FFF9FB 0%, #F7F2FF 100%);
+      border: 1px solid #F0D9E7;
+      border-radius: 20px;
+      box-shadow: 0 20px 50px -15px rgba(209, 155, 185, 0.22), 0 4px 14px -4px rgba(184, 162, 232, 0.14);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-warm {
+      background: #FFFFFF;
+      border: 1px solid #F2DCE8;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(209, 155, 185, 0.14);
+    }
+
+    /* Scrollbar halus di dalam daftar filter */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #FFF5FA; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: #E9C6D9; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #E89AB4; }
+
+    .chart-box {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+    }
+
+    .period-btn { transition: all 0.15s ease; }
+    .period-btn.active {
+      background: linear-gradient(135deg, #E89AB4 0%, #BAA4EC 100%);
+      color: #FFFFFF;
+      border-color: #E89AB4;
+      box-shadow: 0 3px 8px rgba(232, 154, 180, 0.35);
+    }
+    .period-btn:not(.active):hover {
+      background-color: #FDECF3;
+      border-color: #E89AB4;
+    }
+
+    /* Pembagian 3 baris proporsional di area kanan (18% / 41% / 41%) */
+    .right-grid {
+      display: grid;
+      grid-template-rows: 18fr 41fr 41fr;
+      gap: 10px;
+      height: 100%;
+      min-height: 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full flex items-center justify-center p-2 sm:p-3.5 bg-warm-outer">
+
+  <!-- ==================== KANVAS UTAMA 16:9 ==================== -->
+  <div class="canvas-16-9 p-2.5 sm:p-3 gap-2">
+
+    <!-- HEADER RINGKAS -->
+    <header class="card-warm px-3.5 py-1.5 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-warm-primary text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h2v8H3v-8zm6-5h2v13H9V8zm6 3h2v10h-2V11zm6-7h2v17h-2V4z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-[clamp(0.92rem,1.42vw,1.32rem)] font-extrabold text-warm-secondary leading-tight truncate">
+            Dashboard Monev UMKM Naik Kelas 2026
+          </h1>
+          <p class="text-[clamp(0.58rem,0.72vw,0.7rem)] text-warm-muted leading-tight truncate">
+            Dinas Koperasi dan Usaha Mikro • Monitoring Omzet, Modal Usaha, Aset, Kecamatan &amp; Jenis Usaha (525 UMKM)
+          </p>
+        </div>
+      </div>
+
+      <!-- Status Koneksi, Sumber Data CSV & Refresh -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div id="statusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[clamp(0.56rem,0.68vw,0.68rem)] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+          <span id="statusDot" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+          <span id="statusLabel">Data Bawaan (525 UMKM)</span>
+        </div>
+
+        <button id="btnOpenSheetModal" type="button"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[clamp(0.56rem,0.68vw,0.68rem)] font-semibold bg-warm-cream text-warm-secondary border border-warm-border hover:bg-warm-secondary hover:text-white transition-colors">
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+          </svg>
+          <span>Sumber Data</span>
+        </button>
+
+        <button id="btnRefreshData" type="button" title="Muat Ulang Data"
+          class="p-1.5 rounded-full bg-warm-cream text-warm-secondary border border-warm-border hover:bg-warm-primary hover:text-white transition-colors">
+          <svg id="refreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- BODY: 2 KOLOM (KIRI ~20% SLICER, KANAN ~80% VISUALISASI) -->
+    <div class="flex-1 min-h-0 flex gap-2.5">
+
+      <!-- ==================== KOLOM KIRI (~20%): 3 SLICER INTERAKTIF ==================== -->
+      <aside class="w-[20%] min-w-[185px] max-w-[275px] h-full card-warm !bg-[#FFF5FA] border-r border-[#F0D9E7] p-2.5 flex flex-col gap-2 overflow-hidden">
+        <!-- Header Filter -->
+        <div class="flex items-center justify-between border-b border-warm-border pb-1 shrink-0">
+          <span class="text-[clamp(0.66rem,0.82vw,0.78rem)] font-bold text-warm-secondary flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-warm-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+            </svg>
+            Filter Data
+          </span>
+          <button id="btnResetAll" type="button"
+            class="text-[clamp(0.55rem,0.65vw,0.64rem)] font-semibold px-2 py-0.5 rounded-md bg-white text-warm-secondary border border-warm-border hover:bg-warm-primary hover:text-white transition-colors">
+            Reset Semua
+          </button>
+        </div>
+
+        <!-- SLICER 1: PERIODE / FOKUS METRIK UTAMA -->
+        <div class="flex flex-col gap-1 shrink-0">
+          <label class="text-[clamp(0.56rem,0.66vw,0.65rem)] font-bold uppercase tracking-wider text-warm-secondary">
+            Periode / Fokus Metrik
+          </label>
+          <div id="periodSlicerGrid" class="grid grid-cols-2 gap-1">
+            <!-- Diisi otomatis oleh JS -->
+          </div>
+        </div>
+
+        <!-- SLICER 2: KECAMATAN (8 Kecamatan) -->
+        <div class="flex flex-col gap-1 shrink-0">
+          <div class="flex items-center justify-between">
+            <label class="text-[clamp(0.56rem,0.66vw,0.65rem)] font-bold uppercase tracking-wider text-warm-secondary">
+              Kecamatan (8)
+            </label>
+            <div class="flex items-center gap-1 text-[clamp(0.54rem,0.63vw,0.62rem)]">
+              <button id="btnSelectAllKec" type="button" class="font-semibold text-warm-primary hover:underline">Pilih</button>
+              <span class="text-warm-border">/</span>
+              <button id="btnResetKec" type="button" class="font-semibold text-warm-muted hover:text-warm-secondary hover:underline">Reset</button>
+            </div>
+          </div>
+          <div id="kecamatanList" class="grid grid-cols-2 gap-x-1 gap-y-0.5 max-h-[82px] overflow-y-auto pr-0.5 border border-warm-border/70 rounded-lg p-1 bg-warm-bg/70">
+            <!-- Diisi otomatis oleh JS -->
+          </div>
+        </div>
+
+        <!-- SLICER 3: JENIS USAHA (Pencarian cepat + daftar kategori) -->
+        <div class="flex flex-col gap-1 flex-1 min-h-0">
+          <div class="flex items-center justify-between shrink-0">
+            <label class="text-[clamp(0.56rem,0.66vw,0.65rem)] font-bold uppercase tracking-wider text-warm-secondary truncate">
+              Jenis Usaha
+            </label>
+            <span id="usahaCountBadge" class="text-[clamp(0.54rem,0.63vw,0.62rem)] font-semibold text-warm-muted shrink-0 ml-1">Semua</span>
+          </div>
+
+          <div class="relative shrink-0">
+            <svg class="w-3 h-3 text-warm-muted absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
+            </svg>
+            <input id="usahaSearchInput" type="text" placeholder="Cari jenis usaha..."
+              class="w-full pl-6 pr-2 py-0.5 text-[clamp(0.58rem,0.68vw,0.68rem)] rounded-lg border border-warm-border bg-warm-bg focus:bg-white focus:outline-none focus:border-warm-primary" />
+          </div>
+
+          <div class="flex items-center gap-1.5 text-[clamp(0.54rem,0.63vw,0.62rem)] shrink-0">
+            <button id="btnSelectAllUsaha" type="button" class="font-semibold text-warm-primary hover:underline">Pilih Semua</button>
+            <span class="text-warm-border">•</span>
+            <button id="btnClearUsaha" type="button" class="font-semibold text-warm-muted hover:text-warm-secondary hover:underline">Hapus</button>
+          </div>
+
+          <div id="usahaListContainer" class="flex-1 min-h-0 overflow-y-auto pr-0.5 space-y-0.5 border border-warm-border/70 rounded-lg p-1 bg-warm-bg/70">
+            <!-- Diisi otomatis oleh JS -->
+          </div>
+        </div>
+
+        <!-- Status Sinkronisasi di Bawah Slicer -->
+        <div class="border-t border-warm-border pt-1 flex items-center justify-between text-[clamp(0.52rem,0.62vw,0.6rem)] text-warm-muted shrink-0">
+          <span id="autoRefreshIndicator">Auto-refresh: Off</span>
+          <span id="lastUpdatedText">Bawaan</span>
+        </div>
+      </aside>
+
+      <!-- ==================== KOLOM KANAN (~80%): 3 BARIS PROPORSIONAL ==================== -->
+      <main class="flex-1 min-w-0 h-full">
+        <div class="right-grid">
+
+          <!-- BARIS 1 (~18%): 3 SCORECARDS (Angka penuh jelas tanpa terpotong) -->
+          <section class="grid grid-cols-3 gap-2.5 h-full min-h-0">
+            <!-- Scorecard 1: Total Omzet (sesuai periode terpilih) -->
+            <div class="card-warm px-3 py-1.5 flex items-center gap-2.5 relative overflow-hidden h-full">
+              <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-[#F4A6C1]"></div>
+              <div class="w-8 h-8 rounded-xl bg-[#FDECF3] text-[#D96D95] flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p id="kpiOmzetLabel" class="text-[clamp(0.55rem,0.66vw,0.65rem)] font-bold uppercase tracking-wider text-warm-muted truncate">
+                  Total Omzet (Omzet 2025)
+                </p>
+                <p id="kpiTotalOmzet" class="text-[clamp(0.82rem,1.35vw,1.25rem)] font-extrabold text-warm-secondary leading-tight whitespace-nowrap">
+                  Rp 25.390.229.849
+                </p>
+              </div>
+            </div>
+
+            <!-- Scorecard 2: Modal Usaha Saat Ini -->
+            <div class="card-warm px-3 py-1.5 flex items-center gap-2.5 relative overflow-hidden h-full">
+              <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-[#9FDAC4]"></div>
+              <div class="w-8 h-8 rounded-xl bg-[#EBF9F3] text-[#4E9C7E] flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                </svg>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-[clamp(0.55rem,0.66vw,0.65rem)] font-bold uppercase tracking-wider text-warm-muted truncate">
+                  Modal Usaha Saat Ini
+                </p>
+                <p id="kpiModalUsaha" class="text-[clamp(0.82rem,1.35vw,1.25rem)] font-extrabold text-warm-secondary leading-tight whitespace-nowrap">
+                  Rp 12.343.797.100
+                </p>
+              </div>
+            </div>
+
+            <!-- Scorecard 3: Total Aset 2025 & sub-label Total UMKM / Tenaga Kerja 2026 -->
+            <div class="card-warm px-3 py-1.5 flex items-center gap-2.5 relative overflow-hidden h-full">
+              <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-[#BAA4EC]"></div>
+              <div class="w-8 h-8 rounded-xl bg-[#F2EEFC] text-[#7B5CC7] flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                </svg>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-[clamp(0.55rem,0.66vw,0.65rem)] font-bold uppercase tracking-wider text-warm-muted truncate">
+                  Total Aset 2025
+                </p>
+                <p id="kpiTotalAset" class="text-[clamp(0.82rem,1.32vw,1.22rem)] font-extrabold text-warm-secondary leading-tight whitespace-nowrap">
+                  Rp 13.894.420.935
+                </p>
+                <p id="kpiSubUmkmTk" class="text-[clamp(0.55rem,0.66vw,0.65rem)] font-semibold text-warm-muted leading-tight truncate">
+                  525 UMKM • 699 TK (2026)
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- BARIS 2 (~41%): COLUMN CHART TREN TAHUNAN & HORIZONTAL BAR TOP 3 JENIS USAHA -->
+          <section class="grid grid-cols-2 gap-2.5 h-full min-h-0">
+            <!-- Chart 1: Tren Omzet Tahunan (2023 - 2025) -->
+            <div class="card-warm p-2.5 flex flex-col h-full min-h-0">
+              <div class="flex items-center justify-between mb-0.5 shrink-0">
+                <h2 class="text-[clamp(0.66rem,0.84vw,0.8rem)] font-bold text-warm-secondary truncate">
+                  Tren Omzet Tahunan (2023 – 2025)
+                </h2>
+                <span class="text-[clamp(0.54rem,0.62vw,0.6rem)] font-semibold px-2 py-0.5 rounded-full bg-warm-cream text-warm-muted shrink-0">
+                  2023 • 2024 • 2025
+                </span>
+              </div>
+              <div class="chart-box">
+                <canvas id="chartAnnualTrend"></canvas>
+              </div>
+            </div>
+
+            <!-- Chart 2: Top 3 Jenis Usaha Terbesar -->
+            <div class="card-warm p-2.5 flex flex-col h-full min-h-0">
+              <div class="flex items-center justify-between mb-0.5 shrink-0">
+                <h2 id="chartTopUsahaTitle" class="text-[clamp(0.66rem,0.84vw,0.8rem)] font-bold text-warm-secondary truncate">
+                  Top 3 Jenis Usaha Terbesar
+                </h2>
+                <span id="chartTopUsahaBadge" class="text-[clamp(0.54rem,0.62vw,0.6rem)] font-semibold px-2 py-0.5 rounded-full bg-warm-cream text-warm-muted shrink-0">
+                  Omzet 2025
+                </span>
+              </div>
+              <div class="chart-box">
+                <canvas id="chartTopUsaha"></canvas>
+              </div>
+            </div>
+          </section>
+
+          <!-- BARIS 3 (~41%): PIE CHART KECAMATAN & DOUGHNUT CHART KOMPOSISI JENIS USAHA -->
+          <section class="grid grid-cols-2 gap-2.5 h-full min-h-0">
+            <!-- Chart 3: Sebaran Omzet per Kecamatan -->
+            <div class="card-warm p-2.5 flex flex-col h-full min-h-0">
+              <div class="flex items-center justify-between mb-0.5 shrink-0">
+                <h2 id="chartKecTitle" class="text-[clamp(0.66rem,0.84vw,0.8rem)] font-bold text-warm-secondary truncate">
+                  Sebaran Omzet per Kecamatan
+                </h2>
+                <span class="text-[clamp(0.54rem,0.62vw,0.6rem)] font-semibold px-2 py-0.5 rounded-full bg-warm-cream text-warm-muted shrink-0">
+                  Persen (%)
+                </span>
+              </div>
+              <div class="chart-box">
+                <canvas id="chartKecamatan"></canvas>
+              </div>
+            </div>
+
+            <!-- Chart 4: Komposisi Jenis Usaha (Persen) -->
+            <div class="card-warm p-2.5 flex flex-col h-full min-h-0">
+              <div class="flex items-center justify-between mb-0.5 shrink-0">
+                <h2 class="text-[clamp(0.66rem,0.84vw,0.8rem)] font-bold text-warm-secondary truncate">
+                  Komposisi Jenis Usaha (Persen)
+                </h2>
+                <span class="text-[clamp(0.54rem,0.62vw,0.6rem)] font-semibold px-2 py-0.5 rounded-full bg-warm-cream text-warm-muted shrink-0">
+                  Persen (%)
+                </span>
+              </div>
+              <div class="chart-box">
+                <canvas id="chartUsahaComposition"></canvas>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </main>
+
+    </div>
+  </div>
+
+  <!-- ==================== MODAL SUMBER DATA GOOGLE SHEETS (CSV) ==================== -->
+  <div id="sheetModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white border border-warm-border rounded-2xl shadow-2xl w-full max-w-md p-5 flex flex-col gap-3.5">
+      <div class="flex items-center justify-between border-b border-warm-border pb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-warm-sage/25 text-[#4E9C7E] flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2 1 3 3 3h10c2 0 3-1 3-3V7c0-2-1-3-3-3H7c-2 0-3 1-3 3zm0 5h16M9 4v16"/>
+            </svg>
+          </span>
+          <div>
+            <h3 class="text-sm font-bold text-warm-secondary">Sumber Data Google Sheets (CSV)</h3>
+            <p class="text-[11px] text-warm-muted">Kompatibel untuk penyematan di Google Sites</p>
+          </div>
+        </div>
+        <button id="btnCloseSheetModal" type="button" class="text-warm-muted hover:text-warm-secondary text-xl font-bold leading-none">&times;</button>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="sheetUrlInput" class="text-xs font-semibold text-warm-secondary">URL Publish to Web (CSV)</label>
+        <input id="sheetUrlInput" type="url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv"
+          class="w-full px-3 py-2 text-xs rounded-xl border border-warm-border bg-warm-bg focus:bg-white focus:outline-none focus:border-warm-primary" />
+        <p class="text-[11px] text-warm-muted">
+          Di Google Sheets: <strong>File &rarr; Share &rarr; Publish to web &rarr; pilih tab &amp; format CSV</strong>.
+        </p>
+      </div>
+
+      <label class="flex items-center gap-2 text-xs text-warm-text cursor-pointer select-none">
+        <input id="autoRefreshToggle" type="checkbox" class="accent-warm-primary rounded" />
+        <span>Aktifkan auto-refresh setiap 60 detik</span>
+      </label>
+
+      <div id="modalFeedback" class="hidden text-xs px-3 py-2 rounded-xl border"></div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button id="btnLoadSheet" type="button"
+          class="flex-1 py-2 px-3 rounded-xl bg-warm-secondary text-white text-xs font-semibold hover:bg-warm-primary transition-colors">
+          Muat Data / Hubungkan
+        </button>
+        <button id="btnUseSample" type="button"
+          class="py-2 px-3 rounded-xl bg-warm-cream text-warm-secondary text-xs font-semibold hover:bg-warm-border transition-colors">
+          Data Bawaan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Registrasi plugin DataLabels Chart.js
+    Chart.register(ChartDataLabels);
+
+    // =========================================================================
+    // 1. FUNGSI PARSENUM: membersihkan "Rp", spasi, dan koma pemisah ribuan (,)
+    // =========================================================================
+    function parseNum(val) {
+      if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+      if (val === null || val === undefined) return 0;
+      let s = String(val);
+      // 1. Menghilangkan string "Rp" dan spasi
+      s = s.replace(/Rp/gi, '').replace(/\s+/g, '').trim();
+      // 2. Menghapus semua tanda koma (,) yang bertindak sebagai pemisah ribuan
+      s = s.replace(/,/g, '');
+      // 3. Mengubah hasilnya menjadi tipe data angka (parseFloat/Number)
+      const n = parseFloat(s);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    // =========================================================================
+    // 2. FORMATTER RUPIAH & ANGKA INDONESIA
+    // =========================================================================
+    const idFormatter = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
+
+    function formatRupiahFull(num) {
+      return 'Rp ' + idFormatter.format(Math.round(num || 0));
+    }
+
+    function formatCompactRp(num) {
+      const abs = Math.abs(num || 0);
+      if (abs >= 1e12) return 'Rp ' + (num / 1e12).toFixed(1).replace('.', ',') + ' T';
+      if (abs >= 1e9) return 'Rp ' + (num / 1e9).toFixed(1).replace('.', ',') + ' M';
+      if (abs >= 1e6) return 'Rp ' + (num / 1e6).toFixed(1).replace('.', ',') + ' jt';
+      if (abs >= 1e3) return 'Rp ' + (num / 1e3).toFixed(0) + ' rb';
+      return 'Rp ' + idFormatter.format(Math.round(num));
+    }
+
+    function formatCompactAxis(num) {
+      const abs = Math.abs(num || 0);
+      if (abs >= 1e12) return (num / 1e12).toFixed(1).replace('.', ',') + ' T';
+      if (abs >= 1e9) return (num / 1e9).toFixed(0) + ' M';
+      if (abs >= 1e6) return (num / 1e6).toFixed(0) + ' jt';
+      return idFormatter.format(Math.round(num));
+    }
+
+    function formatPercent(val, total) {
+      if (!total || total <= 0) return '0%';
+      return ((val / total) * 100).toFixed(1).replace('.', ',') + '%';
+    }
+
+    // =========================================================================
+    // 3. DATA BAWAAN 525 UMKM (TERKALIBRASI DENGAN TOTAL MONEV 2026)
+    // =========================================================================
+    const PERIOD_OPTIONS = [
+      { id: 'omzet2025', label: 'Omzet 2025', field: 'omzet2025' },
+      { id: 'omzet2024', label: 'Omzet 2024', field: 'omzet2024' },
+      { id: 'omzet2023', label: 'Omzet 2023', field: 'omzet2023' },
+      { id: 'avg3bln2026', label: 'Rata-rata 3 Bln 2026', field: 'avg3bln2026' }
+    ];
+
+    const KECAMATAN_8 = [
+      'Cimanggis',
+      'Cilodong',
+      'Sukmajaya',
+      'Cipayung',
+      'Pancoran Mas',
+      'Beji',
+      'Limo',
+      'Cinere'
+    ];
+
+    // Target sebaran Omzet 2025 per kecamatan (total = Rp 25.390.229.849)
+    const KEC_OMZET_2025_TARGETS = {
+      'Cimanggis': 8010724695,
+      'Cilodong': 5185575000,
+      'Sukmajaya': 4937451648,
+      'Cipayung': 2759898910,
+      'Pancoran Mas': 2099510538,
+      'Beji': 1677669053,
+      'Limo': 442600005,
+      'Cinere': 276800000
+    };
+
+    const JENIS_USAHA_LIST = [
+      'Makanan/Minuman & Kuliner',
+      'Kerajinan',
+      'Jasa',
+      'Fashion',
+      'Perdagangan & Ritel',
+      'Pertanian & Olahan'
+    ];
+
+    /**
+     * Membangkitkan 525 baris data UMKM secara deterministik dengan total agregat
+     * yang presisi: 525 UMKM, Omzet 2025 = 25.390.229.849, Modal = 12.343.797.100,
+     * Aset 2025 = 13.894.420.935, TK 2026 = 699, Omzet 2023 = 18.954.864.321,
+     * dan Omzet 2024 = 26.188.468.798.
+     */
+    function build525SampleUMKM() {
+      const countsPerKec = [98, 76, 85, 62, 68, 54, 42, 40]; // jumlah = 525
+      const tkPerKec = [132, 102, 114, 82, 90, 72, 40, 37];  // jumlah = 699
+
+      const TARGET_2023 = 18954864321;
+      const TARGET_2024 = 26188468798;
+      const TARGET_2025 = 25390229849;
+      const TARGET_MODAL = 12343797100;
+      const TARGET_ASET = 13894420935;
+
+      const rawRows = [];
+      let idxCounter = 0;
+
+      KECAMATAN_8.forEach((kec, kIdx) => {
+        const n = countsPerKec[kIdx];
+        const kec2025Total = KEC_OMZET_2025_TARGETS[kec];
+        const weights = [];
+        let wSum = 0;
+
+        for (let i = 0; i < n; i++) {
+          const w = 0.65 + (((i * 7 + kIdx * 13) % 11) / 10);
+          weights.push(w);
+          wSum += w;
+        }
+
+        let acc2025 = 0;
+        for (let i = 0; i < n; i++) {
+          const isLast = i === n - 1;
+          const o25 = isLast
+            ? kec2025Total - acc2025
+            : Math.round((kec2025Total * weights[i]) / wSum);
+          acc2025 += o25;
+
+          // Variasi rasio antar kecamatan & baris agar tren 2023-2025 realistis
+          const ratio23 = 0.72 + ((kIdx * 3 + i) % 5) * 0.015;
+          const ratio24 = 1.01 + ((kIdx * 2 + i) % 4) * 0.015;
+          const ratioModal = 0.46 + ((kIdx + i * 2) % 5) * 0.015;
+          const ratioAset = 0.52 + ((kIdx * 4 + i) % 5) * 0.018;
+
+          const o23 = Math.max(1000000, Math.round(o25 * ratio23));
+          const o24 = Math.max(1500000, Math.round(o25 * ratio24));
+          const modal = Math.max(500000, Math.round(o25 * ratioModal));
+          const aset = Math.max(1000000, Math.round(o25 * ratioAset));
+          const avg3bln = Math.round((o25 / 12) * (0.95 + ((i + kIdx) % 4) * 0.04));
+
+          // Distribusi jenis usaha dengan proporsi realistis
+          const usahaPick = (i + kIdx * 2) % 20;
+          let jenisUsaha = 'Makanan/Minuman & Kuliner';
+          if (usahaPick >= 9 && usahaPick <= 12) jenisUsaha = 'Kerajinan';
+          else if (usahaPick >= 13 && usahaPick <= 15) jenisUsaha = 'Jasa';
+          else if (usahaPick >= 16 && usahaPick <= 17) jenisUsaha = 'Fashion';
+          else if (usahaPick === 18) jenisUsaha = 'Perdagangan & Ritel';
+          else if (usahaPick === 19) jenisUsaha = 'Pertanian & Olahan';
+
+          rawRows.push({
+            no: ++idxCounter,
+            kecamatan: kec,
+            jenisUsaha,
+            omzet2023: o23,
+            omzet2024: o24,
+            omzet2025: o25,
+            avg3bln2026: avg3bln,
+            modalUsaha: modal,
+            aset2025: aset,
+            tenagaKerja2026: 0
+          });
+        }
+
+        // Distribusi tenaga kerja 2026 per kecamatan agar totalnya tepat 699
+        let accTk = 0;
+        const startIdx = rawRows.length - n;
+        for (let i = 0; i < n; i++) {
+          const shareTk = i === n - 1
+            ? tkPerKec[kIdx] - accTk
+            : Math.round((tkPerKec[kIdx] * weights[i]) / wSum);
+          const bounded = Math.max(0, shareTk);
+          accTk += bounded;
+          rawRows[startIdx + i].tenagaKerja2026 = bounded;
+        }
+      });
+
+      // Penyesuaian selisih pembulatan pada baris terakhir agar total global 100% presisi
+      const adjustField = (field, targetTotal) => {
+        const currentSum = rawRows.reduce((acc, r) => acc + r[field], 0);
+        const diff = targetTotal - currentSum;
+        rawRows[rawRows.length - 1][field] = Math.max(0, rawRows[rawRows.length - 1][field] + diff);
+      };
+
+      adjustField('omzet2023', TARGET_2023);
+      adjustField('omzet2024', TARGET_2024);
+      adjustField('omzet2025', TARGET_2025);
+      adjustField('modalUsaha', TARGET_MODAL);
+      adjustField('aset2025', TARGET_ASET);
+
+      return rawRows;
+    }
+
+    // =========================================================================
+    // 4. PARSER CSV TAHAN KUTIP GANDA & NORMALISASI KOLOM MONEV UMKM
+    // =========================================================================
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let cur = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (ch === '"') {
+          if (inQuotes && next === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          row.push(cur);
+          cur = '';
+        } else if ((ch === '\r' || ch === '\n') && !inQuotes) {
+          if (ch === '\r' && next === '\n') i++;
+          row.push(cur);
+          if (row.some(cell => cell.trim() !== '')) rows.push(row);
+          row = [];
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      if (cur.length > 0 || row.length > 0) {
+        row.push(cur);
+        if (row.some(cell => cell.trim() !== '')) rows.push(row);
+      }
+
+      if (rows.length < 2) return [];
+      const headers = rows[0].map(h => h.replace(/^\uFEFF/, '').trim());
+      return rows.slice(1).map(r => {
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h] = (r[idx] !== undefined ? r[idx] : '').trim(); });
+        return obj;
+      });
+    }
+
+    function getField(row, candidates) {
+      const keys = Object.keys(row);
+      for (const cand of candidates) {
+        const found = keys.find(k => k.toLowerCase().trim() === cand.toLowerCase().trim());
+        if (found !== undefined) return row[found];
+      }
+      for (const cand of candidates) {
+        const found = keys.find(k => k.toLowerCase().includes(cand.toLowerCase()));
+        if (found !== undefined) return row[found];
+      }
+      return '';
+    }
+
+    function normalizeMonevRows(rawRows) {
+      return rawRows.map((r, idx) => {
+        const o25 = parseNum(getField(r, ['Omzet Tahun 2025', 'Omzet 2025', 'Total Penjualan']));
+        const o24 = parseNum(getField(r, ['Omzet Tahun 2024', 'Omzet 2024'])) || Math.round(o25 * 1.03);
+        const o23 = parseNum(getField(r, ['Omzet Tahun 2023', 'Omzet 2023'])) || Math.round(o25 * 0.75);
+        const avg3 = parseNum(getField(r, ['Rata-rata Omzet 3 Bulan Terakhir Tahun 2026', 'Rata-rata 3 Bln 2026', 'Omzet 2026'])) || Math.round(o25 / 12);
+        const modal = parseNum(getField(r, ['Modal Usaha Saat Ini', 'Modal Usaha', 'Modal']));
+        const aset = parseNum(getField(r, ['Jumlah Aset Tahun 2025', 'Aset 2025', 'Total Aset', 'Aset']));
+        const tk = parseNum(getField(r, ['Jumlah Tenaga Kerja (di luar pemilik) Tahun 2026', 'Tenaga Kerja 2026', 'Tenaga Kerja', 'TK']));
+
+        return {
+          no: idx + 1,
+          kecamatan: String(getField(r, ['Kecamatan']) || 'Lainnya').trim(),
+          jenisUsaha: String(getField(r, ['7. Jenis Usaha', 'Jenis Usaha', 'Kategori Usaha', 'Sektor Usaha']) || 'Lainnya').trim(),
+          omzet2023: o23,
+          omzet2024: o24,
+          omzet2025: o25,
+          avg3bln2026: avg3,
+          modalUsaha: modal,
+          aset2025: aset,
+          tenagaKerja2026: tk
+        };
+      }).filter(d => d.kecamatan !== '' || d.omzet2025 > 0 || d.modalUsaha > 0);
+    }
+
+    // =========================================================================
+    // 5. STATE APLIKASI & INISIALISASI 525 DATA
+    // =========================================================================
+    let allData = build525SampleUMKM();
+    let activePeriod = 'omzet2025';
+    let allKecamatan = [];
+    let selectedKecamatan = new Set();
+    let allJenisUsaha = [];
+    let selectedJenisUsaha = new Set();
+    let activeSheetUrl = '';
+    let autoRefreshTimer = null;
+
+    let chartAnnualTrend, chartTopUsaha, chartKecamatan, chartUsahaComposition;
+    const PALETTE = ['#F4A6C1', '#9FDAC4', '#BAA4EC', '#F9C4A7', '#A9D2F5', '#F9E3A7', '#F7B6CF', '#C9B3F2'];
+
+    function getActivePeriodMeta() {
+      return PERIOD_OPTIONS.find(p => p.id === activePeriod) || PERIOD_OPTIONS[0];
+    }
+
+    // =========================================================================
+    // 6. STATUS & MODAL FEEDBACK
+    // =========================================================================
+    function setDataStatus(isLive, labelText) {
+      const badge = document.getElementById('statusBadge');
+      const dot = document.getElementById('statusDot');
+      const label = document.getElementById('statusLabel');
+      const lastUpdated = document.getElementById('lastUpdatedText');
+
+      badge.classList.remove('bg-amber-50', 'text-amber-800', 'border-amber-200', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+      dot.classList.remove('bg-amber-500', 'bg-emerald-500');
+
+      if (isLive) {
+        badge.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+        dot.classList.add('bg-emerald-500');
+        label.textContent = labelText || 'Google Sheets Live';
+        lastUpdated.textContent = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      } else {
+        badge.classList.add('bg-amber-50', 'text-amber-800', 'border-amber-200');
+        dot.classList.add('bg-amber-500');
+        label.textContent = labelText || `Data Bawaan (${allData.length} UMKM)`;
+        lastUpdated.textContent = 'Bawaan';
+      }
+    }
+
+    function showModalFeedback(msg, type = 'info') {
+      const el = document.getElementById('modalFeedback');
+      el.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200', 'bg-amber-50', 'text-amber-800', 'border-amber-200');
+      if (type === 'success') el.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+      else if (type === 'error') el.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200');
+      else el.classList.add('bg-amber-50', 'text-amber-800', 'border-amber-200');
+      el.textContent = msg;
+    }
+
+    // =========================================================================
+    // 7. RENDER 3 SLICER INTERAKTIF
+    // =========================================================================
+    function renderPeriodSlicer() {
+      const grid = document.getElementById('periodSlicerGrid');
+      grid.innerHTML = '';
+      PERIOD_OPTIONS.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = opt.label;
+        btn.className = 'period-btn text-[clamp(0.56rem,0.66vw,0.65rem)] font-semibold py-1 px-1.5 rounded-lg border border-warm-border text-warm-secondary bg-white truncate';
+        if (activePeriod === opt.id) btn.classList.add('active');
+        btn.addEventListener('click', () => {
+          activePeriod = opt.id;
+          renderPeriodSlicer();
+          updateDashboard();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function extractFilterOptions() {
+      const kecSet = new Set(allData.map(d => d.kecamatan).filter(Boolean));
+      // Urutkan sesuai 8 kecamatan utama jika ada, lalu sisanya secara alfabetis
+      const orderedKec = KECAMATAN_8.filter(k => kecSet.has(k));
+      const extraKec = Array.from(kecSet).filter(k => !KECAMATAN_8.includes(k)).sort((a, b) => a.localeCompare(b, 'id'));
+      allKecamatan = [...orderedKec, ...extraKec];
+      selectedKecamatan = new Set(allKecamatan);
+
+      const usahaSet = new Set(allData.map(d => d.jenisUsaha).filter(Boolean));
+      allJenisUsaha = Array.from(usahaSet).sort((a, b) => a.localeCompare(b, 'id'));
+      selectedJenisUsaha = new Set(allJenisUsaha);
+    }
+
+    function renderKecamatanSlicer() {
+      const container = document.getElementById('kecamatanList');
+      container.innerHTML = '';
+
+      allKecamatan.forEach(kec => {
+        const label = document.createElement('label');
+        label.className = 'flex items-center gap-1 px-1 py-0.5 rounded hover:bg-warm-cream cursor-pointer text-[clamp(0.56rem,0.66vw,0.65rem)] text-warm-text select-none';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = selectedKecamatan.has(kec);
+        cb.className = 'accent-warm-primary rounded shrink-0';
+        cb.addEventListener('change', () => {
+          if (cb.checked) selectedKecamatan.add(kec);
+          else selectedKecamatan.delete(kec);
+          updateDashboard();
+        });
+        const span = document.createElement('span');
+        span.textContent = kec;
+        span.className = 'truncate';
+        label.appendChild(cb);
+        label.appendChild(span);
+        container.appendChild(label);
+      });
+    }
+
+    function renderJenisUsahaSlicer() {
+      const container = document.getElementById('usahaListContainer');
+      const query = document.getElementById('usahaSearchInput').value.trim().toLowerCase();
+      const badge = document.getElementById('usahaCountBadge');
+      badge.textContent = selectedJenisUsaha.size === allJenisUsaha.length ? 'Semua' : `${selectedJenisUsaha.size}/${allJenisUsaha.length}`;
+
+      const filtered = allJenisUsaha.filter(u => u.toLowerCase().includes(query));
+      container.innerHTML = '';
+
+      if (!filtered.length) {
+        container.innerHTML = '<p class="text-[10px] text-warm-muted text-center py-2">Jenis usaha tidak ditemukan</p>';
+        return;
+      }
+
+      filtered.forEach(usaha => {
+        const label = document.createElement('label');
+        label.className = 'flex items-center gap-1.5 px-1.5 py-0.5 rounded hover:bg-warm-cream cursor-pointer text-[clamp(0.56rem,0.66vw,0.65rem)] text-warm-text select-none';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = selectedJenisUsaha.has(usaha);
+        cb.className = 'accent-warm-primary rounded shrink-0';
+        cb.addEventListener('change', () => {
+          if (cb.checked) selectedJenisUsaha.add(usaha);
+          else selectedJenisUsaha.delete(usaha);
+          renderJenisUsahaSlicer();
+          updateDashboard();
+        });
+        const span = document.createElement('span');
+        span.textContent = usaha;
+        span.className = 'truncate';
+        label.appendChild(cb);
+        label.appendChild(span);
+        container.appendChild(label);
+      });
+    }
+
+    // =========================================================================
+    // 8. UPDATE SCORECARDS & 4 GRAFIK SECARA REAL-TIME
+    // =========================================================================
+    function updateDashboard() {
+      const meta = getActivePeriodMeta();
+      const field = meta.field;
+
+      const filtered = allData.filter(
+        d => selectedKecamatan.has(d.kecamatan) && selectedJenisUsaha.has(d.jenisUsaha)
+      );
+
+      let sumPeriodMetric = 0;
+      let sumModal = 0;
+      let sumAset2025 = 0;
+      let sumTk2026 = 0;
+      let sum2023 = 0;
+      let sum2024 = 0;
+      let sum2025 = 0;
+
+      const byUsahaMetric = {};
+      const byKecMetric = {};
+
+      filtered.forEach(r => {
+        const metricVal = r[field] || 0;
+        sumPeriodMetric += metricVal;
+        sumModal += r.modalUsaha || 0;
+        sumAset2025 += r.aset2025 || 0;
+        sumTk2026 += r.tenagaKerja2026 || 0;
+        sum2023 += r.omzet2023 || 0;
+        sum2024 += r.omzet2024 || 0;
+        sum2025 += r.omzet2025 || 0;
+
+        byUsahaMetric[r.jenisUsaha] = (byUsahaMetric[r.jenisUsaha] || 0) + metricVal;
+        byKecMetric[r.kecamatan] = (byKecMetric[r.kecamatan] || 0) + metricVal;
+      });
+
+      // Update 3 Scorecards
+      document.getElementById('kpiOmzetLabel').textContent = `Total Omzet (${meta.label})`;
+      document.getElementById('kpiTotalOmzet').textContent = formatRupiahFull(sumPeriodMetric);
+      document.getElementById('kpiModalUsaha').textContent = formatRupiahFull(sumModal);
+      document.getElementById('kpiTotalAset').textContent = formatRupiahFull(sumAset2025);
+      document.getElementById('kpiSubUmkmTk').textContent =
+        `${idFormatter.format(filtered.length)} UMKM • ${idFormatter.format(Math.round(sumTk2026))} TK (2026)`;
+
+      // Update judul badge sesuai periode aktif
+      document.getElementById('chartTopUsahaBadge').textContent = meta.label;
+      document.getElementById('chartKecTitle').textContent =
+        activePeriod === 'omzet2025' ? 'Sebaran Omzet per Kecamatan' : `Sebaran ${meta.label} per Kecamatan`;
+
+      // Update Chart 1: Tren Omzet Tahunan (2023 - 2025)
+      chartAnnualTrend.data.datasets[0].data = [sum2023, sum2024, sum2025];
+      chartAnnualTrend.update();
+
+      // Update Chart 2: Top 3 Jenis Usaha Terbesar
+      const top3Usaha = Object.entries(byUsahaMetric)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3);
+      chartTopUsaha.data.labels = top3Usaha.map(e => e[0]);
+      chartTopUsaha.data.datasets[0].data = top3Usaha.map(e => e[1]);
+      chartTopUsaha.update();
+
+      // Update Chart 3: Sebaran per Kecamatan (Pie Chart)
+      const kecEntries = Object.entries(byKecMetric).sort((a, b) => b[1] - a[1]);
+      chartKecamatan.data.labels = kecEntries.map(e => e[0]);
+      chartKecamatan.data.datasets[0].data = kecEntries.map(e => e[1]);
+      chartKecamatan.update();
+
+      // Update Chart 4: Komposisi Jenis Usaha (Doughnut Chart)
+      const usahaEntries = Object.entries(byUsahaMetric).sort((a, b) => b[1] - a[1]);
+      chartUsahaComposition.data.labels = usahaEntries.map(e => e[0]);
+      chartUsahaComposition.data.datasets[0].data = usahaEntries.map(e => e[1]);
+      chartUsahaComposition.update();
+    }
+
+    // =========================================================================
+    // 9. INISIALISASI CHART.JS + DATALABELS (PADDING AMAN, TIDAK TERPOTONG)
+    // =========================================================================
+    function initCharts() {
+      Chart.defaults.font.family = '"Plus Jakarta Sans", Inter, sans-serif';
+      Chart.defaults.color = '#4A3B4C';
+
+      // 1. Column Chart: Tren Omzet Tahunan (2023 - 2025)
+      const trendCanvas = document.getElementById('chartAnnualTrend');
+      const trendCtx = trendCanvas.getContext('2d');
+      const trendGrad = trendCtx.createLinearGradient(0, 0, 0, 200);
+      trendGrad.addColorStop(0, '#F4A6C1');
+      trendGrad.addColorStop(1, '#E89AB4');
+
+      chartAnnualTrend = new Chart(trendCanvas, {
+        type: 'bar',
+        data: {
+          labels: ['2023', '2024', '2025'],
+          datasets: [{
+            label: 'Total Omzet',
+            data: [],
+            backgroundColor: [trendGrad, '#9FDAC4', '#BAA4EC'],
+            borderRadius: 8,
+            borderSkipped: false,
+            maxBarThickness: 54
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 22, right: 10, left: 4, bottom: 0 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#4A3B4C',
+              padding: 8,
+              cornerRadius: 8,
+              callbacks: { label: ctx => formatRupiahFull(ctx.parsed.y) }
+            },
+            datalabels: {
+              anchor: 'end',
+              align: 'top',
+              offset: 2,
+              color: '#4A3B4C',
+              font: { size: 9.5, weight: '700' },
+              formatter: val => val > 0 ? formatCompactRp(val) : ''
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 10.5, weight: '700' }, color: '#4A3B4C' }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: '#F5E6EF' },
+              border: { display: false },
+              ticks: { font: { size: 9.5 }, color: '#8C768F', callback: formatCompactAxis }
+            }
+          }
+        }
+      });
+
+      // 2. Horizontal Bar Chart: Top 3 Jenis Usaha Terbesar
+      chartTopUsaha = new Chart(document.getElementById('chartTopUsaha'), {
+        type: 'bar',
+        data: {
+          labels: [],
+          datasets: [{
+            label: 'Nilai',
+            data: [],
+            backgroundColor: ['#BAA4EC', '#F9C4A7', '#9FDAC4'],
+            borderRadius: 8,
+            borderSkipped: false,
+            maxBarThickness: 28
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 4, right: 64, left: 2, bottom: 2 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#4A3B4C',
+              padding: 8,
+              cornerRadius: 8,
+              callbacks: { label: ctx => formatRupiahFull(ctx.parsed.x) }
+            },
+            datalabels: {
+              anchor: 'end',
+              align: 'right',
+              offset: 4,
+              color: '#4A3B4C',
+              font: { size: 9.5, weight: '700' },
+              formatter: val => val > 0 ? formatCompactRp(val) : ''
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              grid: { color: '#F5E6EF' },
+              border: { display: false },
+              ticks: { font: { size: 9.5 }, color: '#8C768F', callback: formatCompactAxis }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { size: 10, weight: '600' }, color: '#4A3B4C' }
+            }
+          }
+        }
+      });
+
+      // 3. Pie Chart: Sebaran per Kecamatan (%)
+      chartKecamatan = new Chart(document.getElementById('chartKecamatan'), {
+        type: 'pie',
+        data: {
+          labels: [],
+          datasets: [{
+            data: [],
+            backgroundColor: PALETTE,
+            borderColor: '#FFFFFF',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 4, right: 8, left: 4, bottom: 4 } },
+          plugins: {
+            legend: {
+              position: 'right',
+              labels: {
+                boxWidth: 9,
+                boxHeight: 9,
+                usePointStyle: true,
+                pointStyle: 'circle',
+                padding: 6,
+                font: { size: 9.5, weight: '500' },
+                color: '#4A3B4C'
+              }
+            },
+            tooltip: {
+              backgroundColor: '#4A3B4C',
+              padding: 8,
+              cornerRadius: 8,
+              callbacks: {
+                label: ctx => {
+                  const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                  return `${ctx.label}: ${formatRupiahFull(ctx.parsed)} (${formatPercent(ctx.parsed, total)})`;
+                }
+              }
+            },
+            datalabels: {
+              color: '#4A3B4C',
+              font: { size: 9, weight: '700' },
+              textShadowBlur: 0,
+              formatter: (val, ctx) => {
+                const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                return (!total || val / total < 0.05) ? '' : formatPercent(val, total);
+              }
+            }
+          }
+        }
+      });
+
+      // 4. Doughnut Chart: Komposisi Jenis Usaha (%)
+      chartUsahaComposition = new Chart(document.getElementById('chartUsahaComposition'), {
+        type: 'doughnut',
+        data: {
+          labels: [],
+          datasets: [{
+            data: [],
+            backgroundColor: ['#9FDAC4', '#BAA4EC', '#F4A6C1', '#F9C4A7', '#A9D2F5', '#F9E3A7'],
+            borderColor: '#FFFFFF',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '55%',
+          layout: { padding: { top: 4, right: 8, left: 4, bottom: 4 } },
+          plugins: {
+            legend: {
+              position: 'right',
+              labels: {
+                boxWidth: 9,
+                boxHeight: 9,
+                usePointStyle: true,
+                pointStyle: 'circle',
+                padding: 6,
+                font: { size: 9.5, weight: '500' },
+                color: '#4A3B4C'
+              }
+            },
+            tooltip: {
+              backgroundColor: '#4A3B4C',
+              padding: 8,
+              cornerRadius: 8,
+              callbacks: {
+                label: ctx => {
+                  const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                  return `${ctx.label}: ${formatRupiahFull(ctx.parsed)} (${formatPercent(ctx.parsed, total)})`;
+                }
+              }
+            },
+            datalabels: {
+              color: '#4A3B4C',
+              font: { size: 9, weight: '700' },
+              textShadowBlur: 0,
+              formatter: (val, ctx) => {
+                const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                return (!total || val / total < 0.05) ? '' : formatPercent(val, total);
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 10. KONEKSI GOOGLE SHEETS CSV & AUTO-REFRESH (AMAN UNTUK GOOGLE SITES)
+    // =========================================================================
+    async function loadFromGoogleSheet(url, silent = false) {
+      const cleanUrl = String(url || '').trim();
+      if (!cleanUrl) {
+        if (!silent) showModalFeedback('Silakan masukkan URL CSV Google Sheets terlebih dahulu.', 'error');
+        return;
+      }
+
+      const icon = document.getElementById('refreshIcon');
+      icon.classList.add('animate-spin');
+
+      try {
+        const sep = cleanUrl.includes('?') ? '&' : '?';
+        const res = await fetch(cleanUrl + sep + '_ts=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+
+        const csvText = await res.text();
+        const parsed = parseCSV(csvText);
+        if (!parsed.length) throw new Error('Data CSV kosong atau tidak valid.');
+
+        const normalized = normalizeMonevRows(parsed);
+        if (!normalized.length) throw new Error('Tidak ditemukan baris data Monev UMKM yang valid.');
+
+        allData = normalized;
+        activeSheetUrl = cleanUrl;
+        extractFilterOptions();
+        renderPeriodSlicer();
+        renderKecamatanSlicer();
+        renderJenisUsahaSlicer();
+        updateDashboard();
+        setDataStatus(true, `Live (${normalized.length} UMKM)`);
+        if (!silent) showModalFeedback(`Berhasil memuat ${normalized.length} data UMKM dari Google Sheets.`, 'success');
+      } catch (err) {
+        if (!silent) showModalFeedback('Gagal memuat CSV: ' + err.message, 'error');
+      } finally {
+        icon.classList.remove('animate-spin');
+      }
+    }
+
+    function setupAutoRefresh() {
+      if (autoRefreshTimer) {
+        clearInterval(autoRefreshTimer);
+        autoRefreshTimer = null;
+      }
+      const enabled = document.getElementById('autoRefreshToggle').checked;
+      const indicator = document.getElementById('autoRefreshIndicator');
+      if (enabled && activeSheetUrl) {
+        indicator.textContent = 'Auto-refresh: 60s';
+        autoRefreshTimer = setInterval(() => loadFromGoogleSheet(activeSheetUrl, true), 60000);
+      } else {
+        indicator.textContent = 'Auto-refresh: Off';
+      }
+    }
+
+    // =========================================================================
+    // 11. EVENT LISTENERS
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      initCharts();
+      extractFilterOptions();
+      renderPeriodSlicer();
+      renderKecamatanSlicer();
+      renderJenisUsahaSlicer();
+      updateDashboard();
+      setDataStatus(false);
+
+      const modal = document.getElementById('sheetModal');
+      document.getElementById('btnOpenSheetModal').addEventListener('click', () => modal.classList.remove('hidden'));
+      document.getElementById('btnCloseSheetModal').addEventListener('click', () => modal.classList.add('hidden'));
+      modal.addEventListener('click', e => { if (e.target === modal) modal.classList.add('hidden'); });
+
+      document.getElementById('btnSelectAllKec').addEventListener('click', () => {
+        selectedKecamatan = new Set(allKecamatan);
+        renderKecamatanSlicer();
+        updateDashboard();
+      });
+
+      document.getElementById('btnResetKec').addEventListener('click', () => {
+        selectedKecamatan = new Set(allKecamatan);
+        renderKecamatanSlicer();
+        updateDashboard();
+      });
+
+      document.getElementById('usahaSearchInput').addEventListener('input', renderJenisUsahaSlicer);
+
+      document.getElementById('btnSelectAllUsaha').addEventListener('click', () => {
+        selectedJenisUsaha = new Set(allJenisUsaha);
+        renderJenisUsahaSlicer();
+        updateDashboard();
+      });
+
+      document.getElementById('btnClearUsaha').addEventListener('click', () => {
+        selectedJenisUsaha = new Set();
+        renderJenisUsahaSlicer();
+        updateDashboard();
+      });
+
+      document.getElementById('btnResetAll').addEventListener('click', () => {
+        activePeriod = 'omzet2025';
+        selectedKecamatan = new Set(allKecamatan);
+        selectedJenisUsaha = new Set(allJenisUsaha);
+        document.getElementById('usahaSearchInput').value = '';
+        renderPeriodSlicer();
+        renderKecamatanSlicer();
+        renderJenisUsahaSlicer();
+        updateDashboard();
+      });
+
+      document.getElementById('btnLoadSheet').addEventListener('click', async () => {
+        await loadFromGoogleSheet(document.getElementById('sheetUrlInput').value);
+        setupAutoRefresh();
+      });
+
+      document.getElementById('btnRefreshData').addEventListener('click', () => {
+        if (activeSheetUrl) loadFromGoogleSheet(activeSheetUrl, true);
+        else modal.classList.remove('hidden');
+      });
+
+      document.getElementById('btnUseSample').addEventListener('click', () => {
+        activeSheetUrl = '';
+        document.getElementById('autoRefreshToggle').checked = false;
+        setupAutoRefresh();
+        allData = build525SampleUMKM();
+        activePeriod = 'omzet2025';
+        extractFilterOptions();
+        renderPeriodSlicer();
+        renderKecamatanSlicer();
+        renderJenisUsahaSlicer();
+        updateDashboard();
+        setDataStatus(false);
+        showModalFeedback('Kembali menggunakan 525 data UMKM bawaan.', 'info');
+      });
+
+      document.getElementById('autoRefreshToggle').addEventListener('change', setupAutoRefresh);
+    });
+  </script>
+</body>
+</html>
